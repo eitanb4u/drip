@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { today } from '../lib/dates'
 import { CATEGORY_LABELS } from '../lib/labels'
 import { CATEGORIES } from '../lib/storage'
-import type { Category, Currency, Cycle } from '../lib/types'
+import type { Category, Currency, Cycle, Status } from '../lib/types'
 import type { NewSubscription } from '../lib/useSubscriptions'
 
 type Props = {
@@ -21,6 +21,7 @@ export function SubscriptionForm({ initial, submitLabel, onSubmit, onCancel }: P
   const [startDate, setStartDate] = useState(initial?.startDate ?? today())
   const [category, setCategory] = useState<Category>(initial?.category ?? 'streaming')
   const [note, setNote] = useState(initial?.note ?? '')
+  const [status, setStatus] = useState<Status>(initial?.status ?? 'active')
 
   const priceNumber = Number(price)
   const intervalNumber = Number(interval)
@@ -44,7 +45,7 @@ export function SubscriptionForm({ initial, submitLabel, onSubmit, onCancel }: P
       interval: intervalNumber,
       startDate,
       category,
-      status: initial?.status ?? 'active',
+      status,
       note: note.trim() || undefined,
     })
   }
@@ -116,6 +117,18 @@ export function SubscriptionForm({ initial, submitLabel, onSubmit, onCancel }: P
         <span>Note (optional)</span>
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Family plan, paid with Visa…" />
       </label>
+
+      {initial && (
+        <fieldset className="field segmented">
+          <legend>Status</legend>
+          {(['active', 'paused', 'cancelled'] as const).map((value) => (
+            <label key={value} className={status === value ? 'on' : ''}>
+              <input type="radio" name="status" value={value} checked={status === value} onChange={() => setStatus(value)} />
+              {{ active: 'Active', paused: 'Paused', cancelled: 'Cancelled' }[value]}
+            </label>
+          ))}
+        </fieldset>
+      )}
 
       <div className="actions">
         <button type="button" className="btn ghost" onClick={onCancel}>
