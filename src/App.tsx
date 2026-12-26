@@ -1,13 +1,16 @@
 import { useState } from 'react'
+import { DeleteButton } from './components/DeleteButton'
 import { DripMascot } from './components/DripMascot'
 import { Modal } from './components/Modal'
 import { SubscriptionForm } from './components/SubscriptionForm'
 import { SubscriptionList } from './components/SubscriptionList'
+import type { Subscription } from './lib/types'
 import { useSubscriptions } from './lib/useSubscriptions'
 
 export default function App() {
-  const { subscriptions, add } = useSubscriptions()
+  const { subscriptions, add, update, remove } = useSubscriptions()
   const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState<Subscription | null>(null)
 
   return (
     <div className="app">
@@ -35,7 +38,7 @@ export default function App() {
             </button>
           </section>
         ) : (
-          <SubscriptionList subscriptions={subscriptions} />
+          <SubscriptionList subscriptions={subscriptions} onSelect={setEditing} />
         )}
       </main>
 
@@ -47,6 +50,26 @@ export default function App() {
             onSubmit={(sub) => {
               add(sub)
               setAdding(false)
+            }}
+          />
+        </Modal>
+      )}
+
+      {editing && (
+        <Modal title={`Edit ${editing.name}`} onClose={() => setEditing(null)}>
+          <SubscriptionForm
+            initial={editing}
+            submitLabel="Save"
+            onCancel={() => setEditing(null)}
+            onSubmit={(changes) => {
+              update(editing.id, changes)
+              setEditing(null)
+            }}
+          />
+          <DeleteButton
+            onDelete={() => {
+              remove(editing.id)
+              setEditing(null)
             }}
           />
         </Modal>
