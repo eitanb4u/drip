@@ -4,9 +4,12 @@ import { DripMascot } from './components/DripMascot'
 import { Modal } from './components/Modal'
 import { SubscriptionForm } from './components/SubscriptionForm'
 import { SubscriptionList } from './components/SubscriptionList'
+import { SettingsPanel } from './components/SettingsPanel'
 import { Summary } from './components/Summary'
 import { today } from './lib/dates'
-import { FALLBACK_RATES_ILS, totals } from './lib/totals'
+import { useRates } from './lib/rates'
+import { useSettings } from './lib/settings'
+import { totals } from './lib/totals'
 import type { Subscription } from './lib/types'
 import { useSubscriptions } from './lib/useSubscriptions'
 
@@ -14,6 +17,10 @@ export default function App() {
   const { subscriptions, add, update, remove } = useSubscriptions()
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Subscription | null>(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settings, changeSettings] = useSettings()
+  const rates = useRates()
+  const main = settings.mainCurrency
 
   return (
     <div className="app">
@@ -22,9 +29,14 @@ export default function App() {
           <DripMascot size={36} />
           <span className="brand-name">Drip</span>
         </div>
-        <button className="btn primary" onClick={() => setAdding(true)}>
-          + Add subscription
-        </button>
+        <div className="topbar-actions">
+          <button className="btn ghost icon" onClick={() => setSettingsOpen(true)} aria-label="Settings" title="Settings">
+            ⚙
+          </button>
+          <button className="btn primary" onClick={() => setAdding(true)}>
+            + Add subscription
+          </button>
+        </div>
       </header>
 
       <main className="content">
@@ -42,7 +54,7 @@ export default function App() {
           </section>
         ) : (
           <>
-            <Summary totals={totals(subscriptions, 'ILS', FALLBACK_RATES_ILS, today())} currency="ILS" />
+            <Summary totals={totals(subscriptions, main, rates.rates, today())} currency={main} />
             <SubscriptionList subscriptions={subscriptions} onSelect={setEditing} />
           </>
         )}
@@ -58,6 +70,12 @@ export default function App() {
               setAdding(false)
             }}
           />
+        </Modal>
+      )}
+
+      {settingsOpen && (
+        <Modal title="Settings" onClose={() => setSettingsOpen(false)}>
+          <SettingsPanel settings={settings} onChange={changeSettings} rates={rates} onClose={() => setSettingsOpen(false)} />
         </Modal>
       )}
 
