@@ -92,3 +92,167 @@ h3 {
 .drip-mascot {
   display: block;
 }
+
+/* Buttons */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn.primary {
+  background: var(--water);
+  color: #fff;
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--water-deep);
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn.ghost:hover {
+  background: var(--bg);
+}
+.btn.danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+/* Modal */
+.modal {
+  border: none;
+  border-radius: 20px;
+  padding: 0;
+  width: min(460px, calc(100vw - 32px));
+  box-shadow: 0 20px 60px rgb(20 35 58 / 25%);
+  color: var(--ink);
+  background: var(--surface);
+}
+.modal::backdrop {
+  background: rgb(20 35 58 / 35%);
+  backdrop-filter: blur(2px);
+}
+.modal-body {
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+}
+
+/* Form */
+.form {
+  display: grid;
+  gap: 14px;
+}
+.row {
+  display: flex;
+  gap: 12px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.field.grow {
+  flex: 1;
+}
+.field.narrow {
+  width: 90px;
+}
+.field small {
+  font-weight: 400;
+}
+.field input,
+.field select {
+  font: inherit;
+  font-weight: 400;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.field input:focus,
+.field select:focus {
+  outline: 2px solid var(--water);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* List */
+.sub-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+}
+.sub-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 12px;
+}
+.sub-row + .sub-row {
+  border-top: 1px solid var(--line);
+}
+.sub-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: var(--water-soft);
+  color: var(--water-deep);
+}
+.sub-main,
+.sub-next,
+.sub-price {
+  display: grid;
+  gap: 2px;
+}
+.sub-main .muted,
+.sub-next .muted,
+.sub-price .muted {
+  font-size: 0.85rem;
+}
+.sub-next,
+.sub-price {
+  text-align: end;
+}
+.sub-price {
+  font-weight: 600;
+  min-width: 90px;
+}
+.sub-price .muted {
+  font-weight: 400;
+}
+
+@media (max-width: 560px) {
+  .sub-row {
+    grid-template-columns: auto 1fr auto;
+  }
+  .sub-next {
+    display: none;
+  }
+}
