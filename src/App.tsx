@@ -16,7 +16,7 @@ import type { Subscription } from './lib/types'
 import { useSubscriptions } from './lib/useSubscriptions'
 
 export default function App() {
-  const { subscriptions, add, update, remove } = useSubscriptions()
+  const { subscriptions, add, update, remove, replaceAll } = useSubscriptions()
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Subscription | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -94,7 +94,14 @@ export default function App() {
 
         {settingsOpen && (
           <Modal title={t.settings} onClose={() => setSettingsOpen(false)}>
-            <SettingsPanel settings={settings} onChange={changeSettings} rates={rates} onClose={() => setSettingsOpen(false)} />
+            <SettingsPanel
+              settings={settings}
+              onChange={changeSettings}
+              rates={rates}
+              subscriptions={subscriptions}
+              onRestore={replaceAll}
+              onClose={() => setSettingsOpen(false)}
+            />
           </Modal>
         )}
 

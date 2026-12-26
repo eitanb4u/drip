@@ -503,3 +503,11 @@ h3 {
 [dir='rtl'] .cal-head .btn.icon {
   transform: scaleX(-1);
 }
+
+.row.wrap {
+  flex-wrap: wrap;
+}
+.notice {
+  font-weight: 500;
+  color: var(--ok);
+}
