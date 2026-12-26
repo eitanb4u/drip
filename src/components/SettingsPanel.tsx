@@ -1,4 +1,5 @@
 import { money } from '../lib/format'
+import { useT, type Locale } from '../lib/i18n'
 import type { RatesState } from '../lib/rates'
 import type { Settings } from '../lib/settings'
 import { convert } from '../lib/totals'
@@ -14,37 +15,46 @@ type Props = {
 const CURRENCIES: Currency[] = ['ILS', 'USD', 'EUR']
 
 export function SettingsPanel({ settings, onChange, rates, onClose }: Props) {
+  const t = useT()
   const main = settings.mainCurrency
   return (
     <div className="form">
       <label className="field">
-        <span>Show totals in</span>
+        <span>{t.language}</span>
+        <select value={settings.language} onChange={(e) => onChange({ language: e.target.value as Locale })}>
+          <option value="en">English</option>
+          <option value="he">עברית</option>
+        </select>
+      </label>
+
+      <label className="field">
+        <span>{t.showTotalsIn}</span>
         <select value={main} onChange={(e) => onChange({ mainCurrency: e.target.value as Currency })}>
-          <option value="ILS">₪ Israeli shekel</option>
-          <option value="USD">$ US dollar</option>
-          <option value="EUR">€ Euro</option>
+          {CURRENCIES.map((c) => (
+            <option key={c} value={c}>
+              {t.currencyNames[c]}
+            </option>
+          ))}
         </select>
       </label>
 
       <div className="field">
-        <span>Exchange rates</span>
+        <span>{t.exchangeRates}</span>
         <ul className="rates">
           {CURRENCIES.filter((c) => c !== main).map((c) => (
             <li key={c}>
-              {money(1, c)} = {money(Math.round(convert(1, c, main, rates.rates) * 1000) / 1000, main)}
+              {money(1, c, t.intl)} = {money(Math.round(convert(1, c, main, rates.rates) * 1000) / 1000, main, t.intl)}
             </li>
           ))}
         </ul>
         <small className="muted">
-          {rates.date
-            ? `From the European Central Bank, published ${rates.date}.`
-            : 'Built-in estimates. Live rates load when you are online.'}
+          {rates.date ? t.ratesFrom(rates.date) : t.ratesBuiltIn}
         </small>
       </div>
 
       <div className="actions">
         <button type="button" className="btn primary" onClick={onClose}>
-          Done
+          {t.done}
         </button>
       </div>
     </div>

@@ -1,15 +1,14 @@
 import { nextCharge } from '../lib/billing'
 import { today } from '../lib/dates'
 import { money, relativeDays, shortDate } from '../lib/format'
-import { CATEGORY_LABELS } from '../lib/labels'
+import { useT } from '../lib/i18n'
 import type { Subscription } from '../lib/types'
 
-const CYCLE_SHORT = { weekly: 'wk', monthly: 'mo', yearly: 'yr' } as const
-const STATUS_LABEL = { paused: 'Paused', cancelled: 'Cancelled' } as const
 
 type Props = { subscriptions: Subscription[]; onSelect: (sub: Subscription) => void }
 
 export function SubscriptionList({ subscriptions, onSelect }: Props) {
+  const t = useT()
   const now = today()
   const rows = subscriptions
     .map((sub) => ({ sub, next: sub.status === 'active' ? nextCharge(sub, now) : null }))
@@ -30,25 +29,24 @@ export function SubscriptionList({ subscriptions, onSelect }: Props) {
               {sub.name.slice(0, 1).toUpperCase()}
             </span>
             <span className="sub-main">
-              <strong>{sub.name}</strong>
-              <span className="muted">{CATEGORY_LABELS[sub.category]}</span>
+              <strong>
+                <bdi>{sub.name}</bdi>
+              </strong>
+              <span className="muted">{t.categories[sub.category]}</span>
             </span>
             <span className="sub-next">
               {next ? (
                 <>
-                  <span>{shortDate(next)}</span>
-                  <span className="muted">{relativeDays(now, next)}</span>
+                  <span>{shortDate(next, t.intl)}</span>
+                  <span className="muted">{relativeDays(now, next, t.intl)}</span>
                 </>
               ) : (
-                <span className="pill">{STATUS_LABEL[sub.status as keyof typeof STATUS_LABEL]}</span>
+                <span className="pill">{t.statuses[sub.status]}</span>
               )}
             </span>
             <span className="sub-price">
-              {money(sub.price, sub.currency)}
-              <span className="muted">
-                /{sub.interval > 1 ? `${sub.interval} ` : ''}
-                {CYCLE_SHORT[sub.cycle]}
-              </span>
+              {money(sub.price, sub.currency, t.intl)}
+              <span className="muted">{t.perCycle(sub.cycle, sub.interval)}</span>
             </span>
           </button>
         </li>

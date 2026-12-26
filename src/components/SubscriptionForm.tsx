@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { today } from '../lib/dates'
-import { CATEGORY_LABELS } from '../lib/labels'
+import { useT } from '../lib/i18n'
 import { CATEGORIES } from '../lib/storage'
 import type { Category, Currency, Cycle, Status } from '../lib/types'
 import type { NewSubscription } from '../lib/useSubscriptions'
@@ -13,6 +13,7 @@ type Props = {
 }
 
 export function SubscriptionForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
+  const t = useT()
   const [name, setName] = useState(initial?.name ?? '')
   const [price, setPrice] = useState(initial ? String(initial.price) : '')
   const [currency, setCurrency] = useState<Currency>(initial?.currency ?? 'ILS')
@@ -53,13 +54,13 @@ export function SubscriptionForm({ initial, submitLabel, onSubmit, onCancel }: P
   return (
     <form className="form" onSubmit={handleSubmit}>
       <label className="field">
-        <span>Name</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Netflix, Spotify, Claude…" autoFocus required />
+        <span>{t.name}</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.namePlaceholder} autoFocus required />
       </label>
 
       <div className="row">
         <label className="field grow">
-          <span>Price</span>
+          <span>{t.price}</span>
           <input
             type="number"
             inputMode="decimal"
@@ -72,7 +73,7 @@ export function SubscriptionForm({ initial, submitLabel, onSubmit, onCancel }: P
           />
         </label>
         <label className="field">
-          <span>Currency</span>
+          <span>{t.currency}</span>
           <select value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}>
             <option value="ILS">₪ ILS</option>
             <option value="USD">$ USD</option>
@@ -83,48 +84,48 @@ export function SubscriptionForm({ initial, submitLabel, onSubmit, onCancel }: P
 
       <div className="row">
         <label className="field narrow">
-          <span>Every</span>
+          <span>{t.every}</span>
           <input type="number" min="1" step="1" value={interval} onChange={(e) => setInterval(e.target.value)} required />
         </label>
         <label className="field grow">
           <span>&nbsp;</span>
-          <select value={cycle} onChange={(e) => setCycle(e.target.value as Cycle)} aria-label="Billing cycle">
-            <option value="weekly">{intervalNumber > 1 ? 'weeks' : 'week'}</option>
-            <option value="monthly">{intervalNumber > 1 ? 'months' : 'month'}</option>
-            <option value="yearly">{intervalNumber > 1 ? 'years' : 'year'}</option>
+          <select value={cycle} onChange={(e) => setCycle(e.target.value as Cycle)} aria-label={t.billingCycle}>
+            <option value="weekly">{t.cycleUnit('weekly', intervalNumber)}</option>
+            <option value="monthly">{t.cycleUnit('monthly', intervalNumber)}</option>
+            <option value="yearly">{t.cycleUnit('yearly', intervalNumber)}</option>
           </select>
         </label>
       </div>
 
       <label className="field">
-        <span>First charge</span>
+        <span>{t.firstCharge}</span>
         <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
-        <small className="muted">Any past charge works: Drip counts the next ones from it.</small>
+        <small className="muted">{t.firstChargeHint}</small>
       </label>
 
       <label className="field">
-        <span>Category</span>
+        <span>{t.category}</span>
         <select value={category} onChange={(e) => setCategory(e.target.value as Category)}>
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>
-              {CATEGORY_LABELS[c]}
+              {t.categories[c]}
             </option>
           ))}
         </select>
       </label>
 
       <label className="field">
-        <span>Note (optional)</span>
-        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Family plan, paid with Visa…" />
+        <span>{t.note}</span>
+        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t.notePlaceholder} />
       </label>
 
       {initial && (
         <fieldset className="field segmented">
-          <legend>Status</legend>
+          <legend>{t.status}</legend>
           {(['active', 'paused', 'cancelled'] as const).map((value) => (
             <label key={value} className={status === value ? 'on' : ''}>
               <input type="radio" name="status" value={value} checked={status === value} onChange={() => setStatus(value)} />
-              {{ active: 'Active', paused: 'Paused', cancelled: 'Cancelled' }[value]}
+              {t.statuses[value]}
             </label>
           ))}
         </fieldset>
@@ -132,7 +133,7 @@ export function SubscriptionForm({ initial, submitLabel, onSubmit, onCancel }: P
 
       <div className="actions">
         <button type="button" className="btn ghost" onClick={onCancel}>
-          Cancel
+          {t.cancel}
         </button>
         <button type="submit" className="btn primary" disabled={!valid}>
           {submitLabel}
