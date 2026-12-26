@@ -12,6 +12,7 @@ const en = {
   emptyBody:
     'Add your subscriptions and Drip shows what each one costs and the day it takes money. Everything stays on this device.',
   emptyCta: 'Add your first subscription',
+  trySample: 'Try it with sample subscriptions',
   newSubscription: 'New subscription',
   editSubscription: (name: string) => `Edit ${name}`,
   add: 'Add',
@@ -88,6 +89,7 @@ const he: Dictionary = {
   emptyTitle: 'לאן הכסף שלך מטפטף?',
   emptyBody: 'הוסיפו את המנויים שלכם, ו-Drip יראה כמה כל אחד עולה ובאיזה יום הוא יורד. הכול נשמר רק במכשיר הזה.',
   emptyCta: 'הוספת המנוי הראשון',
+  trySample: 'לנסות עם מנויים לדוגמה',
   newSubscription: 'מנוי חדש',
   editSubscription: (name) => `עריכת ${name}`,
   add: 'הוספה',
