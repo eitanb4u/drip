@@ -6,7 +6,7 @@ import type { Currency, Subscription } from './types'
 export type Rates = Record<Currency, number>
 
 /** Rough rates in shekels, used until live rates are loaded. */
-export const FALLBACK_RATES_ILS: Rates = { ILS: 1, USD: 3.6, EUR: 3.9 }
+export const FALLBACK_RATES_ILS: Rates = { ILS: 1, USD: 3.3, EUR: 3.53 }
 
 export function convert(amount: number, from: Currency, to: Currency, ratesInILS: Rates): number {
   if (from === to) return amount
