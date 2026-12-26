@@ -8,6 +8,7 @@ import { SubscriptionList } from './components/SubscriptionList'
 import { SettingsPanel } from './components/SettingsPanel'
 import { Summary } from './components/Summary'
 import { today } from './lib/dates'
+import { sampleSubscriptions } from './lib/demo'
 import { DICTIONARIES, I18nContext } from './lib/i18n'
 import { useRates } from './lib/rates'
 import { useSettings } from './lib/settings'
@@ -20,11 +21,23 @@ export default function App() {
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Subscription | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [view, setView] = useState<'list' | 'calendar'>('list')
+  const [view, setView] = useState<'list' | 'calendar'>(() =>
+    new URLSearchParams(location.search).get('view') === 'calendar' ? 'calendar' : 'list',
+  )
   const [settings, changeSettings] = useSettings()
   const rates = useRates()
   const main = settings.mainCurrency
   const t = DICTIONARIES[settings.language]
+
+  // Link options: ?demo fills an empty app with sample data, ?lang=he|en picks the language.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    const lang = params.get('lang')
+    if (lang === 'he' || lang === 'en') changeSettings({ language: lang })
+    if (params.has('demo') && subscriptions.length === 0) replaceAll(sampleSubscriptions())
+    // Only on first load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     document.documentElement.lang = settings.language
@@ -55,9 +68,14 @@ export default function App() {
               <DripMascot size={96} mood="calm" />
               <h1>{t.emptyTitle}</h1>
               <p className="muted">{t.emptyBody}</p>
-              <button className="btn primary" onClick={() => setAdding(true)}>
-                {t.emptyCta}
-              </button>
+              <div className="row wrap center">
+                <button className="btn primary" onClick={() => setAdding(true)}>
+                  {t.emptyCta}
+                </button>
+                <button className="btn ghost" onClick={() => replaceAll(sampleSubscriptions())}>
+                  {t.trySample}
+                </button>
+              </div>
             </section>
           ) : (
             <>
