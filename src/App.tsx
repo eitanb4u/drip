@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CalendarView } from './components/CalendarView'
 import { DeleteButton } from './components/DeleteButton'
 import { DripMascot } from './components/DripMascot'
 import { Modal } from './components/Modal'
@@ -18,6 +19,7 @@ export default function App() {
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Subscription | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [view, setView] = useState<'list' | 'calendar'>('list')
   const [settings, changeSettings] = useSettings()
   const rates = useRates()
   const main = settings.mainCurrency
@@ -55,7 +57,19 @@ export default function App() {
         ) : (
           <>
             <Summary totals={totals(subscriptions, main, rates.rates, today())} currency={main} />
-            <SubscriptionList subscriptions={subscriptions} onSelect={setEditing} />
+            <div className="tabs" role="tablist">
+              <button role="tab" aria-selected={view === 'list'} onClick={() => setView('list')}>
+                List
+              </button>
+              <button role="tab" aria-selected={view === 'calendar'} onClick={() => setView('calendar')}>
+                Calendar
+              </button>
+            </div>
+            {view === 'list' ? (
+              <SubscriptionList subscriptions={subscriptions} onSelect={setEditing} />
+            ) : (
+              <CalendarView subscriptions={subscriptions} currency={main} rates={rates.rates} onSelect={setEditing} />
+            )}
           </>
         )}
       </main>
