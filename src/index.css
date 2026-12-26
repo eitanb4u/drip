@@ -384,3 +384,117 @@ h3 {
   gap: 4px;
   font-weight: 400;
 }
+
+/* Tabs */
+.tabs {
+  display: inline-flex;
+  justify-self: start;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.tabs button {
+  font: inherit;
+  font-weight: 600;
+  border: none;
+  background: none;
+  color: var(--muted);
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.tabs button[aria-selected='true'] {
+  background: var(--water-soft);
+  color: var(--water-deep);
+}
+
+/* Calendar */
+.calendar {
+  padding: 16px;
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.cal-title {
+  text-align: center;
+  display: grid;
+  gap: 2px;
+}
+.cal-title h2 {
+  font-size: 1.2rem;
+}
+.cal-title .muted {
+  font-size: 0.85rem;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.cal-weekday {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 4px 0;
+}
+.cal-cell {
+  min-height: 84px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.cal-cell.pad {
+  background: transparent;
+}
+.cal-cell.has {
+  background: var(--water-soft);
+}
+.cal-cell.today {
+  outline: 2px solid var(--water);
+}
+.cal-day {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.cal-chip {
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: start;
+  border: none;
+  border-radius: 6px;
+  padding: 2px 6px;
+  background: var(--water);
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-more {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--water-deep);
+}
+@media (max-width: 560px) {
+  .cal-cell {
+    min-height: 56px;
+    padding: 4px;
+  }
+  .cal-chip {
+    font-size: 0;
+    height: 6px;
+    padding: 0;
+  }
+}
