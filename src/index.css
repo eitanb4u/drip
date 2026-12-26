@@ -316,3 +316,52 @@ h3 {
     display: none;
   }
 }
+
+/* Summary */
+.content {
+  display: grid;
+  gap: 20px;
+}
+.summary {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 14px;
+}
+.stat {
+  display: grid;
+  gap: 4px;
+  padding: 18px 20px;
+}
+.stat-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.stat-value {
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.stat-sub {
+  font-size: 0.85rem;
+}
+.hero-stat {
+  background: linear-gradient(135deg, var(--water), var(--water-deep));
+  border-color: transparent;
+  color: #fff;
+}
+.hero-stat .stat-label,
+.hero-stat .stat-sub {
+  color: rgb(255 255 255 / 80%);
+}
+.hero-stat .stat-value {
+  font-size: 2.2rem;
+}
+@media (max-width: 700px) {
+  .summary {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero-stat {
+    grid-column: 1 / -1;
+  }
+}

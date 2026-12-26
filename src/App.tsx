@@ -4,6 +4,9 @@ import { DripMascot } from './components/DripMascot'
 import { Modal } from './components/Modal'
 import { SubscriptionForm } from './components/SubscriptionForm'
 import { SubscriptionList } from './components/SubscriptionList'
+import { Summary } from './components/Summary'
+import { today } from './lib/dates'
+import { FALLBACK_RATES_ILS, totals } from './lib/totals'
 import type { Subscription } from './lib/types'
 import { useSubscriptions } from './lib/useSubscriptions'
 
@@ -38,7 +41,10 @@ export default function App() {
             </button>
           </section>
         ) : (
-          <SubscriptionList subscriptions={subscriptions} onSelect={setEditing} />
+          <>
+            <Summary totals={totals(subscriptions, 'ILS', FALLBACK_RATES_ILS, today())} currency="ILS" />
+            <SubscriptionList subscriptions={subscriptions} onSelect={setEditing} />
+          </>
         )}
       </main>
 
