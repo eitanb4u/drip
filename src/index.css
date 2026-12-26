@@ -498,3 +498,8 @@ h3 {
     padding: 0;
   }
 }
+
+/* Right to left */
+[dir='rtl'] .cal-head .btn.icon {
+  transform: scaleX(-1);
+}

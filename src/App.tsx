@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CalendarView } from './components/CalendarView'
 import { DeleteButton } from './components/DeleteButton'
 import { DripMascot } from './components/DripMascot'
@@ -8,6 +8,7 @@ import { SubscriptionList } from './components/SubscriptionList'
 import { SettingsPanel } from './components/SettingsPanel'
 import { Summary } from './components/Summary'
 import { today } from './lib/dates'
+import { DICTIONARIES, I18nContext } from './lib/i18n'
 import { useRates } from './lib/rates'
 import { useSettings } from './lib/settings'
 import { totals } from './lib/totals'
@@ -23,95 +24,100 @@ export default function App() {
   const [settings, changeSettings] = useSettings()
   const rates = useRates()
   const main = settings.mainCurrency
+  const t = DICTIONARIES[settings.language]
+
+  useEffect(() => {
+    document.documentElement.lang = settings.language
+    document.documentElement.dir = t.dir
+  }, [settings.language, t.dir])
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <DripMascot size={36} />
-          <span className="brand-name">Drip</span>
-        </div>
-        <div className="topbar-actions">
-          <button className="btn ghost icon" onClick={() => setSettingsOpen(true)} aria-label="Settings" title="Settings">
-            ⚙
-          </button>
-          <button className="btn primary" onClick={() => setAdding(true)}>
-            + Add subscription
-          </button>
-        </div>
-      </header>
-
-      <main className="content">
-        {subscriptions.length === 0 ? (
-          <section className="empty card">
-            <DripMascot size={96} mood="calm" />
-            <h1>Where does your money drip?</h1>
-            <p className="muted">
-              Add your subscriptions and Drip shows what each one costs and the day it takes money.
-              Everything stays on this device.
-            </p>
-            <button className="btn primary" onClick={() => setAdding(true)}>
-              Add your first subscription
+    <I18nContext.Provider value={t}>
+      <div className="app">
+        <header className="topbar">
+          <div className="brand">
+            <DripMascot size={36} />
+            <span className="brand-name">Drip</span>
+          </div>
+          <div className="topbar-actions">
+            <button className="btn ghost icon" onClick={() => setSettingsOpen(true)} aria-label={t.settings} title={t.settings}>
+              ⚙
             </button>
-          </section>
-        ) : (
-          <>
-            <Summary totals={totals(subscriptions, main, rates.rates, today())} currency={main} />
-            <div className="tabs" role="tablist">
-              <button role="tab" aria-selected={view === 'list'} onClick={() => setView('list')}>
-                List
+            <button className="btn primary" onClick={() => setAdding(true)}>
+              {t.addSubscription}
+            </button>
+          </div>
+        </header>
+
+        <main className="content">
+          {subscriptions.length === 0 ? (
+            <section className="empty card">
+              <DripMascot size={96} mood="calm" />
+              <h1>{t.emptyTitle}</h1>
+              <p className="muted">{t.emptyBody}</p>
+              <button className="btn primary" onClick={() => setAdding(true)}>
+                {t.emptyCta}
               </button>
-              <button role="tab" aria-selected={view === 'calendar'} onClick={() => setView('calendar')}>
-                Calendar
-              </button>
-            </div>
-            {view === 'list' ? (
-              <SubscriptionList subscriptions={subscriptions} onSelect={setEditing} />
-            ) : (
-              <CalendarView subscriptions={subscriptions} currency={main} rates={rates.rates} onSelect={setEditing} />
-            )}
-          </>
+            </section>
+          ) : (
+            <>
+              <Summary totals={totals(subscriptions, main, rates.rates, today())} currency={main} />
+              <div className="tabs" role="tablist">
+                <button role="tab" aria-selected={view === 'list'} onClick={() => setView('list')}>
+                  {t.tabList}
+                </button>
+                <button role="tab" aria-selected={view === 'calendar'} onClick={() => setView('calendar')}>
+                  {t.tabCalendar}
+                </button>
+              </div>
+              {view === 'list' ? (
+                <SubscriptionList subscriptions={subscriptions} onSelect={setEditing} />
+              ) : (
+                <CalendarView subscriptions={subscriptions} currency={main} rates={rates.rates} onSelect={setEditing} />
+              )}
+            </>
+          )}
+        </main>
+
+        {adding && (
+          <Modal title={t.newSubscription} onClose={() => setAdding(false)}>
+            <SubscriptionForm
+              submitLabel={t.add}
+              onCancel={() => setAdding(false)}
+              onSubmit={(sub) => {
+                add(sub)
+                setAdding(false)
+              }}
+            />
+          </Modal>
         )}
-      </main>
 
-      {adding && (
-        <Modal title="New subscription" onClose={() => setAdding(false)}>
-          <SubscriptionForm
-            submitLabel="Add"
-            onCancel={() => setAdding(false)}
-            onSubmit={(sub) => {
-              add(sub)
-              setAdding(false)
-            }}
-          />
-        </Modal>
-      )}
+        {settingsOpen && (
+          <Modal title={t.settings} onClose={() => setSettingsOpen(false)}>
+            <SettingsPanel settings={settings} onChange={changeSettings} rates={rates} onClose={() => setSettingsOpen(false)} />
+          </Modal>
+        )}
 
-      {settingsOpen && (
-        <Modal title="Settings" onClose={() => setSettingsOpen(false)}>
-          <SettingsPanel settings={settings} onChange={changeSettings} rates={rates} onClose={() => setSettingsOpen(false)} />
-        </Modal>
-      )}
-
-      {editing && (
-        <Modal title={`Edit ${editing.name}`} onClose={() => setEditing(null)}>
-          <SubscriptionForm
-            initial={editing}
-            submitLabel="Save"
-            onCancel={() => setEditing(null)}
-            onSubmit={(changes) => {
-              update(editing.id, changes)
-              setEditing(null)
-            }}
-          />
-          <DeleteButton
-            onDelete={() => {
-              remove(editing.id)
-              setEditing(null)
-            }}
-          />
-        </Modal>
-      )}
-    </div>
+        {editing && (
+          <Modal title={t.editSubscription(editing.name)} onClose={() => setEditing(null)}>
+            <SubscriptionForm
+              initial={editing}
+              submitLabel={t.save}
+              onCancel={() => setEditing(null)}
+              onSubmit={(changes) => {
+                update(editing.id, changes)
+                setEditing(null)
+              }}
+            />
+            <DeleteButton
+              onDelete={() => {
+                remove(editing.id)
+                setEditing(null)
+              }}
+            />
+          </Modal>
+        )}
+      </div>
+    </I18nContext.Provider>
   )
 }
